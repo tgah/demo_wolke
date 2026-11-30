@@ -15,9 +15,11 @@ const state = {
 
 const VIEW_META = {
   home: ['Plattform', 'Übersicht'],
+  bestellungen: ['Bestellungen', 'Übersicht'],
   whatsapp: ['Bestellungen', 'WhatsApp'],
   email: ['Bestellungen', 'E-Mail'],
   phone: ['Bestellungen', 'Telefon'],
+  vertrieb: ['Kunden & Vertrieb', 'Übersicht'],
   customer: ['Kunden & Vertrieb', 'Kundenprofil'],
   opportunities: ['Kunden & Vertrieb', 'Verkaufschancen'],
   actions: ['Kunden & Vertrieb', 'Vertriebsaktionen'],
@@ -267,12 +269,12 @@ function homeHTML(){
       <p>Wolke arbeitet mit Ihrer bestehenden Warenwirtschaft: weniger Handarbeit im Tagesgeschäft, mehr verwertbare Signale für Vertrieb und Geschäftsleitung.</p>
     </section>
     <section class="home-nav" aria-label="Wolke Bereiche">
-      <button class="home-nav-card" data-view="phone">
+      <button class="home-nav-card" data-view="bestellungen">
         <span class="home-nav-kicker">01</span>
         <strong>Bestellungen</strong>
         <span class="home-nav-arrow">→</span>
       </button>
-      <button class="home-nav-card" data-view="customer">
+      <button class="home-nav-card" data-view="vertrieb">
         <span class="home-nav-kicker">02</span>
         <strong>Kunden & Vertrieb</strong>
         <span class="home-nav-arrow">→</span>
@@ -290,6 +292,52 @@ function homeHTML(){
     </section>`;
 }
 
+function bestellungenHTML(){
+  return `
+    <section class="landing-intro">
+      <h1 class="page-title">Bestellungen</h1>
+      <p class="page-lead">Wolke nimmt Bestellungen entgegen und bereitet die Nacharbeit für die Warenwirtschaft vor.</p>
+      <p class="page-lead-sub">Sehen Sie selbst:</p>
+    </section>
+    <section class="landing-nav">
+      <button class="landing-card" data-view="phone">
+        <span class="landing-card-label">Telefon</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke Arbeit abnimmt bei Telefon-Bestellungen</span>
+      </button>
+      <button class="landing-card" data-view="whatsapp">
+        <span class="landing-card-label">WhatsApp</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke Arbeit abnimmt bei WhatsApp-Bestellungen</span>
+      </button>
+      <button class="landing-card" data-view="email">
+        <span class="landing-card-label">E-Mail</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke Arbeit abnimmt bei E-Mail-Bestellungen</span>
+      </button>
+    </section>`;
+}
+
+function vertriebHTML(){
+  return `
+    <section class="landing-intro">
+      <h1 class="page-title">Kunden & Vertrieb</h1>
+      <p class="page-lead">Wolke hilft Ihrem Vertriebsteam, Kundenprofile im Überblick zu behalten, Entscheidungen der Geschäftsleitung zu folgen und zu wissen, welche Artikel wo verkauft werden können.</p>
+      <p class="page-lead-sub">Sehen Sie selbst:</p>
+    </section>
+    <section class="landing-nav">
+      <button class="landing-card" data-view="customer">
+        <span class="landing-card-label">Kundenprofil</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke hilft, Kunden zu profilieren und zu wissen, was sich am besten verkauft</span>
+      </button>
+      <button class="landing-card" data-view="opportunities">
+        <span class="landing-card-label">Verkaufschancen</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke hilft zu erkennen, welches Produkt wo Verkaufschancen hat</span>
+      </button>
+      <button class="landing-card" data-view="actions">
+        <span class="landing-card-label">Vertriebsaktionen</span>
+        <span class="landing-card-hover">Sehen Sie, wie Wolke hilft, Aktionen der Geschäftsleitung an den Vertrieb weiterzugeben</span>
+      </button>
+    </section>`;
+}
+
 function orderSource(type){
   if(type==='whatsapp') return `<div class="mock-message"><div class="message-head">Restaurant Milano · WhatsApp</div><div class="bubble in">Hallo, bitte <b>2 Kisten Tomaten wie letzte Woche, 4 Mozzarella und die Oliven.</b><div class="message-time">09:41</div></div><div class="bubble out ${state.orderStep<3?'hidden':''}">Meinen Sie die <b>Kalamata-Oliven, 5 kg</b>, wie bei der letzten Bestellung?<div class="message-time">09:42</div></div><div class="bubble in ${state.orderStep<3?'hidden':''}">Ja genau, danke!<div class="message-time">09:43</div></div><div class="bubble out ${state.orderStep<5?'hidden':''}">Vielen Dank. Ihr Auftrag wurde erfasst.<div class="message-time">09:43</div></div></div>`;
   return `<div class="email-card"><div class="email-bar">E-Mail · Posteingang</div><div class="email-body"><div class="eyebrow">NEUE BESTELLUNG</div><h3>Bestellung für Donnerstag</h3><div class="email-meta">Von: einkauf@bistro-sora.example<br>An: bestellung@grosshandel.example</div><div class="email-copy">Guten Morgen,<br><br>bitte für Donnerstag:<br><br><span class="mark">12 × Jasminreis 5 kg</span><br><span class="mark">6 Kartons Kokosmilch</span><br><span class="mark">2 Kartons Tofu</span><br><br>Vielen Dank und viele Grüße<br>Lea</div></div></div>`;
@@ -298,7 +346,7 @@ function orderSource(type){
 function orderHTML(type){
   const d = ORDER_DATA[type];
   const steps = [['Kunde erkennen','Absender und Kundenkonto zuordnen.'],['Artikel zuordnen','Freitext, Gebinde und Historie abgleichen.'],['Unklarheit klären','Unsichere Positionen markieren oder nachfragen.'],['Auftrag aufbauen','Positionen als ERP-Auftrag vorbereiten.'],['Prüfung','Innendienst prüft die Zuordnung.'],['Übergabe','Freigegebenen Auftrag übergeben.']];
-  return `${pageHeader(d.eyebrow,d.title,d.lead,`<div class="order-controls"><span class="auto-label"><i></i> automatisch · 3 Sek.</span><div class="progress-dots">${steps.map((_,i)=>`<i class="progress-dot ${i<=state.orderStep?'on':''}"></i>`).join('')}</div><button class="btn small" data-order="restart">Neu starten</button></div>`)}
+  return `<div class="order-page-header">${pageHeader(d.eyebrow,d.title,d.lead,`<div class="order-controls"><span class="auto-label"><i></i> automatisch · 3 Sek.</span><div class="progress-dots">${steps.map((_,i)=>`<i class="progress-dot ${i<=state.orderStep?'on':''}"></i>`).join('')}</div><button class="btn small" data-order="restart">Neu starten</button></div>`)}<button class="ghost-button order-reset-btn" id="resetDemo">Demo zurücksetzen</button></div>
     <section class="order-layout">
       <div class="panel"><div class="panel-title"><h2>Kundenanfrage</h2><small>INBOUND</small></div>${orderSource(type)}<p class="note">Beispielanfrage. Keine reale Kundenkommunikation.</p></div>
       <div class="panel"><div class="panel-title"><h2>Wolke verarbeitet</h2><small>${state.orderStep+1} / 6</small></div><div class="engine-list">${steps.map((it,i)=>`<div class="engine-step ${i===state.orderStep?'active':''} ${i<state.orderStep?'done':''}"><span class="engine-num">${i+1}</span><div><strong>${it[0]}</strong><p>${it[1]}</p></div></div>`).join('')}</div></div>
@@ -310,7 +358,7 @@ function phoneHTML(){
   const n=state.voiceStep;
   const transcript=VOICE_TURNS.slice(0,n+1).map(t=>`<div class="transcript-line ${t.who==='Wolke'?'bot':''}"><span class="transcript-person">${t.who==='Wolke'?'W':'K'}</span><div class="transcript-bubble"><small>${t.who}</small>${t.text}</div></div>`).join('');
   const phase=n>=5?'Auftrag vorbereitet':n>=4?'Bestätigt':n>=2?'Artikel & Menge erkannt':n>=1?'Kundenhistorie':'Hört zu';
-  return `${pageHeader('BESTELLUNGEN / TELEFON · KONZEPT','Telefonbestellungen erfassen.','Der Agent nimmt die Bestellung auf, gleicht Produkt und Gebinde mit Katalog und Bestellhistorie ab und lässt Unklarheiten bestätigen. Er verkauft nicht selbstständig.',`<span class="chip amber">Konzept · automatische Vorschau</span>`)}
+  return `<div class="order-page-header">${pageHeader('BESTELLUNGEN / TELEFON · KONZEPT','Telefonbestellungen erfassen.','Der Agent nimmt die Bestellung auf, gleicht Produkt und Gebinde mit Katalog und Bestellhistorie ab und lässt Unklarheiten bestätigen. Er verkauft nicht selbstständig.',`<span class="chip amber">Konzept · automatische Vorschau</span>`)}<button class="ghost-button order-reset-btn" id="resetDemo">Demo zurücksetzen</button></div>
     <section class="voice-shell">
       <div class="voice-call"><div class="voice-call-top"><span>☎ EINGEHENDER ANRUF</span><span>00:${String(3+n*3).padStart(2,'0')}</span></div><div class="voice-avatar">BS</div><h2>Bistro Sora</h2><p>Bestelltelefon · Beispielkunde</p><div class="voice-speaker">${VOICE_TURNS[n].speaker}</div><div class="voice-wave">${Array.from({length:17},(_,i)=>`<span style="--n:${i}"></span>`).join('')}</div><div class="call-controls"><span class="call-control">●</span><span class="call-control">⌁</span><span class="call-control end">☎</span></div></div>
       <div class="panel voice-transcript"><div class="panel-title"><h2>Gespräch</h2><small>AUTOMATISCH · 3 SEK.</small></div><div class="voice-transcript-content">${transcript}</div><p class="note">Illustration. Kein echter Anruf.</p></div>
@@ -439,6 +487,8 @@ function render(resetScroll=false){
   $('#salesActionBadge').classList.toggle('hidden',!state.activeCampaign);
   let html = '';
   if(state.view==='home') html=homeHTML();
+  else if(state.view==='bestellungen') html=bestellungenHTML();
+  else if(state.view==='vertrieb') html=vertriebHTML();
   else if(state.view==='whatsapp' || state.view==='email') html=orderHTML(state.view);
   else if(state.view==='phone') html=phoneHTML();
   else if(state.view==='customer') html=customerHTML();
@@ -448,7 +498,7 @@ function render(resetScroll=false){
   else if(state.view==='history') html=historyHTML();
   $('#workspace').innerHTML = html;
   if(resetScroll) window.scrollTo({top:0,behavior:'auto'});
-  location.hash = state.view;
+  history.pushState({view:state.view}, '', '#'+state.view);
   scheduleActiveDemo();
 }
 
@@ -531,14 +581,22 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechenweg]')){showRechenweg();return;}
   if(e.target.closest('[data-launch-sales]')){launchSalesAction();return;}
   if(e.target.closest('[data-progress-campaign]')){state.campaignProgress=1;render(false);return;}
+  if(e.target.id==='resetDemo'||e.target.closest('#resetDemo')){resetDemo();return;}
 });
 
 $('#modalClose').addEventListener('click',closeModal);
 $('#modalBackdrop').addEventListener('click',closeModal);
-$('#resetDemo').addEventListener('click',resetDemo);
 $('#mobileMenu').addEventListener('click',()=>$('#sidebar').classList.toggle('show'));
+window.addEventListener('popstate',e=>{
+  if(e.state&&e.state.view){
+    state.view=e.state.view;
+    if(state.view==='whatsapp'||state.view==='email') state.orderStep=0;
+    if(state.view==='phone') state.voiceStep=0;
+    render(true);
+  }
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
-const start=(location.hash||'#home').slice(1);
-state.view=VIEW_META[start]?start:'home';
+state.view='home';
+history.replaceState({view:'home'}, '', '#home');
 render(true);
