@@ -261,33 +261,32 @@ const VOICE_TURNS=[
 
 function homeHTML(){
   return `
-    <section class="hero">
-      <div>
-        <div class="eyebrow">WOLKE AI · DEMO</div>
-        <h1>Bestellungen, Kundenwissen und Entscheidungen an einem Ort.</h1>
-        <p>Die Demo zeigt drei Dinge getrennt: Bestellungen vorbereiten, Kunden im Zusammenhang verstehen und wirtschaftliche Fragen bis zur Entscheidung und Wirkung verfolgen.</p>
-        <div class="hero-actions">
-          <button class="btn primary" data-view="whatsapp">Bestellungen</button>
-          <button class="btn" data-view="customer">Kunden & Vertrieb</button>
-          <button class="btn" data-view="decisions">Geschäftsführung</button>
-        </div>
-      </div>
-      <div class="system-flow">
-        <div class="flow-row">
-          <div class="flow-box"><strong>Bestellungen</strong><p>Nachrichten oder Anrufe werden als prüfbarer Auftrag vorbereitet.</p></div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-box"><strong>Kunden & Vertrieb</strong><p>Bestellverhalten, Umsatz, Marge und Veränderungen werden zusammengeführt.</p></div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-box"><strong>Geschäftsführung</strong><p>Auffällige wirtschaftliche Fälle werden mit Beleg zur Entscheidung vorgelegt.</p></div>
-        </div>
-        <div class="flow-footer"><span><b>Warenwirtschaft bleibt führend.</b></span></div>
-      </div>
+    <section class="home-intro">
+      <div class="eyebrow">WOLKE AI</div>
+      <h1>Mehr aus Ihrem Tagesgeschäft machen.</h1>
+      <p>Wolke arbeitet mit Ihrer bestehenden Warenwirtschaft: weniger Handarbeit im Tagesgeschäft, mehr verwertbare Signale für Vertrieb und Geschäftsleitung.</p>
     </section>
-    <section class="home-grid">
-      <article class="home-card"><div class="num">01</div><div class="home-card-accent"></div><h3>Bestellungen</h3><p>Wolke bereitet unstrukturierte Bestellungen vor. Der Innendienst prüft statt abzutippen.</p><button class="btn small" data-view="whatsapp">Öffnen →</button></article>
-      <article class="home-card"><div class="num">02</div><div class="home-card-accent"></div><h3>Kunden & Vertrieb</h3><p>Pro Kunde werden Bestellungen, Entwicklung und wirtschaftlicher Kontext in einem Bild zusammengeführt.</p><button class="btn small" data-view="customer">Öffnen →</button></article>
-      <article class="home-card"><div class="num">03</div><div class="home-card-accent"></div><h3>Lieferung & Vorgänge</h3><p>Operative Liefer- und Klärungsfälle bleiben als eigener Bereich bestehen.</p><a class="btn small" href="https://technoway-wolke.vercel.app/apps/admin-panel.html" target="_blank" rel="noopener noreferrer">Technoway ↗</a></article>
-      <article class="home-card"><div class="num">04</div><div class="home-card-accent"></div><h3>Geschäftsführung</h3><p>Wolke legt wenige wirtschaftlich relevante Fälle mit Beleg zur Entscheidung vor und hält das Ergebnis nach.</p><button class="btn small" data-view="decisions">Öffnen →</button></article>
+    <section class="home-nav" aria-label="Wolke Bereiche">
+      <button class="home-nav-card" data-view="phone">
+        <span class="home-nav-kicker">01</span>
+        <strong>Bestellungen</strong>
+        <span class="home-nav-arrow">→</span>
+      </button>
+      <button class="home-nav-card" data-view="customer">
+        <span class="home-nav-kicker">02</span>
+        <strong>Kunden & Vertrieb</strong>
+        <span class="home-nav-arrow">→</span>
+      </button>
+      <button class="home-nav-card" data-view="decisions">
+        <span class="home-nav-kicker">03</span>
+        <strong>Geschäftsleitung</strong>
+        <span class="home-nav-arrow">→</span>
+      </button>
+      <a class="home-nav-card" href="https://technoway-wolke.vercel.app/apps/admin-panel.html" target="_blank" rel="noopener noreferrer">
+        <span class="home-nav-kicker">04</span>
+        <strong>Lieferung</strong>
+        <span class="home-nav-arrow">↗</span>
+      </a>
     </section>`;
 }
 
