@@ -25,6 +25,7 @@ const VIEW_META = {
   actions: ['Kunden & Vertrieb', 'Vertriebsaktionen'],
   decisions: ['Geschäftsführung', 'Offene Entscheidungen'],
   history: ['Geschäftsführung', 'Entscheidungshistorie'],
+  'kunden-tour': ['Lieferung & Vorgänge', 'Kunden an der Tour'],
 };
 
 const ORDER_DATA = {
@@ -467,6 +468,205 @@ function historyHTML(){
     <section class="history-table"><div class="history-row head"><span>Datum</span><span>Fall</span><span>Entscheidung</span><span>Verantwortlich</span><span>Ergebnis</span><span></span></div>${liveRow}${HISTORY.map((h,i)=>`<div class="history-row"><span>${h.date}</span><strong>${h.case}</strong><span>${h.decision}</span><span>${h.owner}</span><span class="result">${h.result}</span><button class="history-open" data-history="${i}">›</button></div>`).join('')}</section>`;
 }
 
+// ---------- Lieferung & Vorgänge / Kunden an der Tour ----------
+// ponytail: static mock data. "Ihre Regeln" only filter these lists; no real routing or scoring.
+const TOUR = {
+  options: ['Tour 3 · Mitte – Wedding – Reinickendorf – Spandau · Di & Fr', 'Tour 1 · Innenstadt · Mo–Fr', 'Tour 2 · Neukölln – Treptow · Mi & Sa'],
+  areas: [['Mitte',6],['Wedding',5],['Reinickendorf',5],['Spandau',7]],
+  types: ['Imbiss','Pizzeria','Asia-Imbiss','Café','Späti','Bistro','Restaurant'],
+  reasons: ['Zu klein','Zu weit','Falscher Kundentyp','Kennen wir schon','Schlechte Zahlungsmoral bekannt'],
+  candidates: {
+    50: [
+      {id:'c1', name:'Grillhaus Yaprak', type:'Imbiss', area:'Wedding', fit:3, peers:'Ähnlich wie 11 Ihrer Imbiss-Kunden (Ø 250 €/Woche)', detour:4, slot:'Dienstag-Slot hat Platz', order:[200,280], start:['Fladenbrot','Ayran','Sucuk','Frittieröl']},
+      {id:'c2', name:'Pizzeria Due Ponti', type:'Pizzeria', area:'Mitte', fit:3, peers:'Ähnlich wie 6 Ihrer Pizzeria-Kunden (Ø 210 €/Woche)', detour:3, slot:'Dienstag-Slot hat Platz', order:[160,240], start:['Mozzarella','Tomaten','Mehl Typ 00','Olivenöl']},
+      {id:'c3', name:'Café Lindenblatt', type:'Café', area:'Reinickendorf', fit:2, peers:'Ähnlich wie 4 Ihrer Café-Kunden, eher kleine Bestellungen', detour:5, slot:'Platz vorhanden', order:[95,145], start:['Milch','Kaffee','TK-Backwaren','Sirup']},
+      {id:'c4', name:'Späti am Nordufer', type:'Späti', area:'Wedding', fit:2, peers:'Ähnlich wie 9 Ihrer Späti-Kunden, v. a. Getränke', detour:2, slot:'Platz vorhanden', order:[120,175], start:['Getränke','Snacks','Süßwaren']},
+      {id:'c5', name:'Bistro Yildiz', type:'Bistro', area:'Spandau', fit:1, peers:'Kundentyp passt, aber nur wenige Vergleichskunden', detour:9, slot:'Platz vorhanden', order:[145,210], start:['Reis','Bulgur','Gewürze','Joghurt']},
+      {id:'c6', name:'Restaurant Lale', type:'Restaurant', area:'Spandau', fit:2, peers:'Ähnlich wie 5 Ihrer Restaurant-Kunden (Ø 340 €/Woche)', detour:11, slot:'Freitag-Slot hat Platz', order:[280,380], start:['Lammfleisch','Reis','Olivenöl','Gewürze']},
+    ],
+    51: [
+      {id:'d1', name:'Mekong Kitchen', type:'Asia-Imbiss', area:'Mitte', fit:3, peers:'Ähnlich wie 8 Ihrer Asia-Imbiss-Kunden (Ø 230 €/Woche)', detour:2, slot:'Dienstag-Slot hat Platz', order:[170,240], start:['Jasminreis','Kokosmilch','Fischsauce','Reisnudeln']},
+      {id:'d2', name:'Imbiss Kervan', type:'Imbiss', area:'Spandau', fit:3, peers:'Ähnlich wie 11 Ihrer Imbiss-Kunden (Ø 250 €/Woche)', detour:3, slot:'Freitag-Slot hat Platz', order:[180,250], start:['Fladenbrot','Ayran','Hähnchen','Frittieröl']},
+      {id:'d3', name:'Späti Sonnenschein', type:'Späti', area:'Mitte', fit:2, peers:'Ähnlich wie 9 Ihrer Späti-Kunden, v. a. Getränke', detour:2, slot:'Platz vorhanden', order:[110,160], start:['Getränke','Snacks','Süßwaren']},
+      {id:'d4', name:'Café Kranich', type:'Café', area:'Wedding', fit:2, peers:'Ähnlich wie 4 Ihrer Café-Kunden, eher kleine Bestellungen', detour:3, slot:'Platz vorhanden', order:[80,120], start:['Milch','Kaffee','TK-Backwaren']},
+      {id:'d5', name:'Pizzeria Mareblu', type:'Pizzeria', area:'Reinickendorf', fit:2, peers:'Ähnlich wie 6 Ihrer Pizzeria-Kunden (Ø 210 €/Woche)', detour:4, slot:'Platz vorhanden', order:[140,200], start:['Mozzarella','Tomaten','Mehl Typ 00']},
+      {id:'d6', name:'Bistro Tigris', type:'Bistro', area:'Spandau', fit:1, peers:'Kundentyp passt, aber nur wenige Vergleichskunden', detour:8, slot:'Platz vorhanden', order:[130,180], start:['Reis','Bulgur','Gewürze']},
+    ],
+  },
+  lost: [
+    {id:'l1', name:'Imbiss Bosporus', type:'Imbiss', area:'Wedding', last:'vor 9 Wochen', avg:190, spark:[190,200,185,170,120,60,0,0], note:'Möglicher Zusammenhang: Preisänderung Sonnenblumenöl KW 38'},
+    {id:'l2', name:'Restaurant Mavi', type:'Restaurant', area:'Spandau', last:'vor 6 Wochen', avg:330, spark:[340,330,300,270,220,160,90,0], note:'Bestellungen sanken über 3 Monate schrittweise'},
+    {id:'l3', name:'Kiosk Eckhaus', type:'Späti', area:'Mitte', last:'vor 12 Wochen', avg:70, spark:[70,75,70,72,0,0,0,0], note:'Inhaberwechsel laut öffentlichem Verzeichnis möglich'},
+  ],
+  log: [
+    'KW 49 · „Zu klein“ bei Café Morgenrot → Mindestbestellung angehoben',
+    'KW 48 · „Kennen wir schon“ bei Kiosk Nord → Wird nicht erneut vorgeschlagen',
+  ],
+};
+const TOUR_FIT = ['', 'Mittel', 'Gut', 'Sehr gut'];
+const tourMid = c => (c.order[0] + c.order[1]) / 2;
+const freshTour = () => ({week:50, tab:'new', tourIdx:0, rules:{perWeek:5, maxDetour:10, minOrder:100}, types:new Set(TOUR.types), changed:new Set(), status:{}, rejecting:null, log:TOUR.log.map(text=>({text})), learned:[], sim:false});
+state.tour = freshTour();
+
+function tourCandidates(){
+  const t=state.tour, r=t.rules, shown=[], hidden={limit:0, detour:0, size:0, type:0};
+  const isOut = c => t.status[c.id]?.kind==='rejected';
+  [...TOUR.candidates[t.week]].sort((a,b)=>b.fit-a.fit||a.detour-b.detour).forEach(c=>{
+    if(isOut(c)) { shown.push(c); return; } // rejected cards stay visible (greyed) for the rest of the week
+    const why = c.detour>r.maxDetour ? 'detour' : tourMid(c)<r.minOrder ? 'size' : !t.types.has(c.type) ? 'type' : null;
+    if(why) { hidden[why]++; return; }
+    if(shown.filter(x=>!isOut(x)).length>=r.perWeek) { hidden.limit++; return; }
+    shown.push(c);
+  });
+  return {shown, active:shown.filter(c=>!isOut(c)), hidden};
+}
+
+function tourMapSVG(newPins, lostPins){
+  const X=[110,190,270,350], Y=112, ax=Object.fromEntries(TOUR.areas.map(([a],i)=>[a,X[i]]));
+  const pins=(list,y,cls,label)=>list.map(c=>{
+    const same=list.filter(o=>o.area===c.area), x=ax[c.area]+(same.indexOf(c)-(same.length-1)/2)*34;
+    return `<line x1="${x}" y1="${y}" x2="${ax[c.area]}" y2="${Y}" class="tm-stem"/><circle cx="${x}" cy="${y}" r="7" class="${cls}"/>${label?`<text x="${x}" y="${y-12}" class="tm-pin-label">${label(c)}</text>`:''}`;
+  }).join('');
+  const stops=TOUR.areas.map(([,n],i)=>Array.from({length:n},(_,k)=>{const a=2*Math.PI*k/n-Math.PI/2;return `<circle cx="${(X[i]+19*Math.cos(a)).toFixed(1)}" cy="${(Y+19*Math.sin(a)).toFixed(1)}" r="3.6" class="tm-stop"/>`;}).join('')).join('');
+  return `<svg viewBox="0 0 400 200" class="tour-map" role="img" aria-label="Schema der Tour mit bestehenden Kunden, neuen Kandidaten und verlorenen Kunden">
+    <line x1="34" y1="${Y}" x2="${X[3]}" y2="${Y}" class="tm-route"/>
+    ${pins(newPins,54,'tm-new',c=>`+${c.detour} Min`)}${pins(lostPins,172,'tm-lost')}${stops}
+    <rect x="16" y="${Y-11}" width="22" height="22" rx="4" class="tm-depot"/><text x="27" y="${Y+30}" class="tm-label">Lager</text>
+    ${X.map((x,i)=>`<circle cx="${x}" cy="${Y}" r="8" class="tm-node"/><text x="${x}" y="16" class="tm-label">${TOUR.areas[i][0]}</text>`).join('')}
+  </svg>`;
+}
+
+function tourSpark(v){
+  const max=Math.max(...v), pts=v.map((y,i)=>`${(i*90/(v.length-1)).toFixed(1)},${(25-y/max*21).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 90 28" class="tour-spark" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+
+function tourContactPill(s){ return s.kind==='contacted' ? `<span class="chip teal">Kontaktiert · ${s.by}</span>` : ''; }
+
+function tourCard(c, i){
+  const t=state.tour, s=t.status[c.id]||{}, far=c.detour>6;
+  const actions = s.kind==='rejected' ? `<div class="tour-out">Aussortiert: ${s.reason}</div>`
+    : t.rejecting===c.id ? `<div class="tour-reasons"><span>Warum passt es nicht?</span>${TOUR.reasons.map(r=>`<button class="chip" data-tour-reason="${r}" data-id="${c.id}">${r}</button>`).join('')}</div>`
+    : `<div class="tour-actions"><button class="btn small soft" data-tour-contact="${c.id}" data-by="Fahrer">Fahrer gibt Probe ab</button><button class="btn small" data-tour-contact="${c.id}" data-by="Verkäufer">Verkäufer meldet sich</button><button class="btn small danger-soft" data-tour-reject="${c.id}">Passt nicht</button></div>`;
+  return `<article class="tour-card ${s.kind==='rejected'?'rejected':''}">
+    <div class="tour-card-head"><span class="tour-rank">${i+1}</span><div class="tour-name"><strong>${c.name}</strong><small>${c.type} · ${c.area}</small></div>${tourContactPill(s)}<span class="tour-fit">Passung <b>${TOUR_FIT[c.fit]}</b><i><span style="width:${c.fit/3*100}%"></span></i></span></div>
+    <div class="tour-why"><div class="tour-why-title">Warum passt das?</div>
+      <div class="tour-why-line"><span>≈</span>${c.peers}</div>
+      <div class="tour-why-line ${far?'warn':''}"><span>↝</span>+${c.detour} Min Umweg${far?' – höher als üblich':''}</div>
+      <div class="tour-why-line"><span>▣</span>${c.slot}</div></div>
+    <div class="tour-facts"><div><small>Erwartete Bestellung</small><b>${c.order[0]}–${c.order[1]} €/Woche</b><small>geschätzt aus ähnlichen Kunden</small></div><div><small>Startsortiment</small><div class="tour-chips">${c.start.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+    ${actions}
+  </article>`;
+}
+
+function tourLostCard(c, tourName){
+  const s=state.tour.status[c.id]||{};
+  const actions = s.kind==='ended' ? `<div class="tour-out">Bewusst beendet · wird nicht mehr vorgeschlagen</div>`
+    : `<div class="tour-actions"><button class="btn small soft" data-tour-contact="${c.id}" data-by="Fahrer">Fahrer fragt nach</button><button class="btn small" data-tour-contact="${c.id}" data-by="Angebot">Angebot vorbereiten</button><button class="btn small danger-soft" data-tour-end="${c.id}">Bewusst beendet</button></div>`;
+  return `<article class="tour-card ${s.kind==='ended'?'rejected':''}">
+    <div class="tour-card-head"><span class="tour-lost-label">Verlorener Kunde</span><div class="tour-name"><strong>${c.name}</strong><small>${c.type} · ${c.area}</small></div>${tourContactPill(s)}</div>
+    <div class="tour-lost-body"><div><small>Letzte Bestellung</small><b>${c.last}</b></div><div><small>Früher Ø</small><b>${c.avg} €/Woche</b></div><div>${tourSpark(c.spark)}<small>Bestellungen, letzte 16 Wochen</small></div></div>
+    <div class="tour-why-line warn"><span>i</span>${c.note}</div>
+    <div class="tour-why-line"><span>↝</span>Liegt auf ${tourName}, kein Umweg</div>
+    ${actions}
+  </article>`;
+}
+
+function tourHTML(){
+  const t=state.tour, r=t.rules, tourName=TOUR.options[t.tourIdx].split(' · ')[0];
+  const {shown, active, hidden}=tourCandidates();
+  const lostOpen=TOUR.lost.filter(c=>t.status[c.id]?.kind!=='ended');
+  const right=`<div class="tour-controls"><span class="chip amber">Zielbild · Beispieldaten</span><select class="tour-select" data-tour-select aria-label="Tour wählen">${TOUR.options.map((o,i)=>`<option value="${i}" ${i===t.tourIdx?'selected':''}>${o}</option>`).join('')}</select><span class="tour-week">KW ${t.week} · Neue Vorschläge jeden Montag</span><button class="ghost-button" data-tour-reset="1">Zurücksetzen</button></div>`;
+  const hiddenParts=[
+    hidden.limit && `${hidden.limit} weitere passen, Ihr Limit ist ${r.perWeek} pro Woche`,
+    hidden.detour && `${hidden.detour} mit Umweg über ${r.maxDetour} Min`,
+    hidden.size && `${hidden.size} unter ${r.minOrder} €/Woche`,
+    hidden.type && `${hidden.type} mit abgewähltem Kundentyp`,
+  ].filter(Boolean);
+  const rule=(key,label,unit,hint)=>`<label class="tour-rule ${t.changed.has(key)?'changed':''}"><span>${label}</span><span class="tour-rule-input"><input type="number" min="${key==='perWeek'?1:0}" step="${key==='minOrder'?10:1}" value="${r[key]}" data-tour-rule="${key}"> ${unit}</span><small>${t.changed.has(key)?'Angepasst durch Ihre Rückmeldung':hint}</small></label>`;
+  const fromLastWeek=TOUR.candidates[50].map(c=>t.status[c.id]?.kind).filter(Boolean);
+  const banner = t.week===51 ? `<div class="tour-banner"><b>KW 51 · Neue Vorschläge.</b> ${t.learned.length?`Ihre Rückmeldungen sind eingeflossen: ${t.learned.join(' · ')}.`:'Keine Rückmeldungen aus KW 50, Vorschläge nach Ihren Regeln.'} Aus KW 50: ${fromLastWeek.filter(k=>k==='contacted').length} kontaktiert, ${fromLastWeek.filter(k=>k==='rejected').length} aussortiert.</div>` : '';
+  const funnel = t.sim ? `<div class="tour-funnel"><div class="tour-why-title">Nach 4 Wochen · Beispiel</div><div class="tour-funnel-steps"><span><b>20</b>vorgeschlagen</span>→<span><b>11</b>kontaktiert</span>→<span><b>4</b>Probebestellungen</span>→<span><b>2</b>Stammkunden</span></div><div class="success-box">+ 420 € Umsatz pro Woche auf ${tourName}, ohne neue Tour.</div></div>` : '';
+  const weekBtn = t.week===50 ? `<button class="btn small teal" data-tour-week="51">Nächste Woche ansehen →</button>` : !t.sim ? `<button class="btn small teal" data-tour-sim="1">Wirkung nach 4 Wochen simulieren</button>` : '';
+  const list = t.tab==='new'
+    ? `<div class="tour-list-head"><p>Diese Woche: ${active.length} Vorschläge für ${tourName}, sortiert nach Passung</p>${weekBtn}</div>
+       <div class="tour-cards">${shown.length?shown.map(tourCard).join(''):`<div class="empty-state"><h3>Keine Vorschläge, die zu Ihren Regeln passen.</h3><p>Lockern Sie eine Regel links, z. B. den maximalen Umweg.</p></div>`}</div>
+       ${hiddenParts.length?`<p class="tour-hidden">Ausgeblendet durch Ihre Regeln: ${hiddenParts.join(' · ')}.</p>`:''}`
+    : `<div class="tour-list-head"><p>Diese Kunden kennen Sie schon. Sie liegen auf Ihrer Tour, und der Weg zurück ist oft kürzer als zu einem Neukunden.</p></div>
+       <div class="tour-cards">${TOUR.lost.map(c=>tourLostCard(c,tourName)).join('')}</div>`;
+  return `${pageHeader('','Kunden an der Tour','Ihre Touren fahren sowieso. Wolke zeigt Ihnen jede Woche, welche Betriebe an Ihrer Strecke zu Ihnen passen – und ob sich der Stopp lohnt.',right)}
+    <p class="tour-how">So funktioniert’s: Wolke kennt Ihre besten Kunden → sucht ähnliche Betriebe an Ihrer Strecke → lernt aus Ihrer Rückmeldung. Quellen: Ihre Warenwirtschaft + öffentliche Branchenverzeichnisse.</p>
+    <section class="tour-kpis">
+      <div class="kpi"><div class="kpi-label">Umsatz pro Tour</div><div class="kpi-value">5.470 €</div><div class="kpi-sub">Durchschnitt der letzten 8 Wochen</div></div>
+      <div class="kpi"><div class="kpi-label">Stopps</div><div class="kpi-value">23</div><div class="kpi-sub">Davon 2 mit sinkenden Bestellungen</div></div>
+      <div class="kpi"><div class="kpi-label">Freie Ladekapazität</div><div class="kpi-value">18 %</div><div class="kpi-sub">Dienstag · Platz für ca. 3–4 weitere Stopps</div></div>
+    </section>
+    <section class="tour-layout">
+      <div class="tour-side">
+        <div class="panel"><div class="panel-title"><h2>${tourName} im Überblick</h2><small>SCHEMA</small></div>
+          ${tourMapSVG(active, lostOpen)}
+          <div class="tour-legend"><span><i></i>Bestehende Kunden</span><span><i class="new"></i>Neue Kandidaten (+ Umweg)</span><span><i class="lost"></i>Verlorene Kunden</span></div></div>
+        <div class="panel"><div class="panel-title"><h2>Ihre Regeln</h2><small>BITTE ANPASSEN</small></div>
+          ${rule('perWeek','Vorschläge pro Woche','','So viele, wie Ihr Team wirklich bearbeiten kann')}
+          ${rule('maxDetour','Maximaler Umweg','Min','Wie viel Zeit darf ein zusätzlicher Stopp kosten?')}
+          ${rule('minOrder','Mindestbestellung','€/Woche','Ab wann lohnt sich ein zusätzlicher Stopp?')}
+          <div class="tour-rule ${t.changed.has('types')?'changed':''}"><span>Kundentypen</span><div class="tour-types">${TOUR.types.map(ty=>`<label class="tour-type"><input type="checkbox" data-tour-type="${ty}" ${t.types.has(ty)?'checked':''}> ${ty}</label>`).join('')}</div>${t.changed.has('types')?'<small>Angepasst durch Ihre Rückmeldung</small>':''}</div></div>
+        <div class="panel"><div class="panel-title"><h2>Letzte Rückmeldungen</h2><small>WOLKE LERNT</small></div>
+          <ul class="tour-log">${t.log.map(l=>`<li class="${l.isNew?'new':''}">${l.text}</li>`).join('')}</ul>
+          <p class="note">Je länger Sie Wolke nutzen, desto genauer werden die Vorschläge.</p></div>
+      </div>
+      <div class="panel tour-main">
+        ${banner}${funnel}
+        <div class="intel-mode-toggle tour-tabs" role="group" aria-label="Liste"><button class="${t.tab==='new'?'active':''}" data-tour-tab="new">Neu · ${active.length}</button><button class="${t.tab==='lost'?'active':''}" data-tour-tab="lost">Zurückgewinnen · ${lostOpen.length}</button></div>
+        ${list}
+      </div>
+    </section>
+    <section class="action-card new tour-pilot"><div class="action-source">Vorschlag</div><h3>4 Wochen, eine Tour.</h3>
+      <div class="tour-pilot-grid"><div><b>Wir machen</b><p>Jede Woche Kandidaten für eine Tour, ausgewählt und begründet.</p></div><div><b>Sie machen</b><p>Kandidaten ansprechen und kurz zurückmelden: passt oder passt nicht.</p></div><div><b>Gemeinsam festlegen</b><p>Was nach 4 Wochen als Erfolg zählt.</p></div></div></section>`;
+}
+
+function tourLog(c, reason, effect){
+  state.tour.log.forEach(l=>l.isNew=false);
+  state.tour.log.unshift({text:`KW ${state.tour.week} · „${reason}“ bei ${c.name} → ${effect}`, isNew:true});
+}
+
+function tourReject(c, reason){
+  const t=state.tour, r=t.rules;
+  let effect = reason==='Kennen wir schon' ? 'Wird nicht erneut vorgeschlagen' : 'Hinweis gespeichert';
+  if(reason==='Zu klein'){ r.minOrder=Math.max(r.minOrder, Math.ceil(tourMid(c)/10)*10+10); t.changed.add('minOrder'); effect=`Mindestbestellung angehoben auf ${r.minOrder} €/Woche`; }
+  if(reason==='Zu weit'){ r.maxDetour=Math.max(0, Math.min(r.maxDetour, c.detour-1)); t.changed.add('maxDetour'); effect=`Maximaler Umweg verringert auf ${r.maxDetour} Min`; }
+  if(reason==='Falscher Kundentyp'){ t.types.delete(c.type); t.changed.add('types'); effect=`${c.type} vorerst nicht mehr vorschlagen`; }
+  if(['Zu klein','Zu weit','Falscher Kundentyp'].includes(reason)) t.learned.push(effect);
+  t.status[c.id]={kind:'rejected', reason};
+  t.rejecting=null;
+  tourLog(c, reason, effect);
+}
+
+function tourClick(e){
+  const el=e.target.closest('[data-tour-tab],[data-tour-contact],[data-tour-reject],[data-tour-reason],[data-tour-end],[data-tour-week],[data-tour-sim],[data-tour-reset]');
+  if(!el) return false;
+  const t=state.tour, d=el.dataset, find=id=>[...TOUR.candidates[50],...TOUR.candidates[51],...TOUR.lost].find(c=>c.id===id);
+  if(d.tourTab) t.tab=d.tourTab;
+  else if(d.tourContact) t.status[d.tourContact]={kind:'contacted', by:d.by};
+  else if(d.tourReject) t.rejecting=d.tourReject;
+  else if(d.tourReason) tourReject(find(d.id), d.tourReason);
+  else if(d.tourEnd){ t.status[d.tourEnd]={kind:'ended'}; tourLog(find(d.tourEnd), 'Bewusst beendet', 'Wird nicht mehr vorgeschlagen'); }
+  else if(d.tourWeek){ t.week=51; t.tab='new'; t.rejecting=null; }
+  else if(d.tourSim) t.sim=true;
+  else if(d.tourReset) state.tour=freshTour();
+  render(false);
+  return true;
+}
+
+document.addEventListener('change',e=>{
+  const el=e.target, d=el.dataset, t=state.tour;
+  if(d.tourRule){ t.rules[d.tourRule]=Math.max(d.tourRule==='perWeek'?1:0, Math.round(Number(el.value))||0); t.changed.delete(d.tourRule); }
+  else if(d.tourType){ t.types[el.checked?'add':'delete'](d.tourType); t.changed.delete('types'); }
+  else if(d.tourSelect!==undefined) t.tourIdx=Number(el.value);
+  else return;
+  render(false);
+});
+
 function clearDemoTimers(){
   if(state.orderTimer){clearTimeout(state.orderTimer);state.orderTimer=null;}
   if(state.voiceTimer){clearTimeout(state.voiceTimer);state.voiceTimer=null;}
@@ -496,9 +696,10 @@ function render(resetScroll=false){
   else if(state.view==='actions') html=actionsHTML();
   else if(state.view==='decisions') html=decisionsHTML();
   else if(state.view==='history') html=historyHTML();
+  else if(state.view==='kunden-tour') html=tourHTML();
   $('#workspace').innerHTML = html;
   if(resetScroll) window.scrollTo({top:0,behavior:'auto'});
-  history.pushState({view:state.view}, '', '#'+state.view);
+  if(history.state?.view!==state.view) history.pushState({view:state.view}, '', '#'+state.view); // re-renders on the same page don't add history entries
   scheduleActiveDemo();
 }
 
@@ -566,7 +767,7 @@ function launchSalesAction(){
 }
 
 function resetDemo(){
-  clearDemoTimers();state.orderStep=0;state.voiceStep=0;state.activeCampaign=false;state.campaignProgress=0;state.dismissedCases.clear();state.intelMode='clear';
+  clearDemoTimers();state.orderStep=0;state.voiceStep=0;state.activeCampaign=false;state.campaignProgress=0;state.dismissedCases.clear();state.intelMode='clear';state.tour=freshTour();
   closeModal();navigate('home');
 }
 
@@ -582,6 +783,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-launch-sales]')){launchSalesAction();return;}
   if(e.target.closest('[data-progress-campaign]')){state.campaignProgress=1;render(false);return;}
   if(e.target.id==='resetDemo'||e.target.closest('#resetDemo')){resetDemo();return;}
+  if(tourClick(e)) return;
 });
 
 $('#modalClose').addEventListener('click',closeModal);
@@ -597,6 +799,6 @@ window.addEventListener('popstate',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
-state.view='home';
-history.replaceState({view:'home'}, '', '#home');
+state.view=VIEW_META[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; // deep links like #kunden-tour
+history.replaceState({view:state.view}, '', '#'+state.view);
 render(true);

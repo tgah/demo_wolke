@@ -29,6 +29,28 @@ Open `index.html` in a browser. No build step and no external dependencies are r
 ### Angebote & Vertrieb
 - **Angebots-Follow-up:** Ist Nachverfolgung überhaupt ein Engpass? Wie wird priorisiert, welches Angebot zuerst nachgefasst wird?
 
+## Lieferung & Vorgänge › Kunden an der Tour (`#kunden-tour`)
+
+Target picture (Zielbild) with sample data. Message: ranked by the client's own customer data, a visible learning loop, and win-back. It is deliberately not a Google-Maps list of businesses.
+
+Demo flow:
+- Show **Warum passt das?** on a card. The weight is on the reason, not on the name.
+- Click **Passt nicht → Zu weit** on Bistro Yildiz. The card turns grey, a new line appears under *Letzte Rückmeldungen*, and *Maximaler Umweg* under *Ihre Regeln* drops to 8 Min.
+- Let the client change **Ihre Regeln** live (suggestions per week, max. detour, minimum order, customer types). The list and the map update. Hidden candidates are counted honestly below the list.
+- Click **Nächste Woche ansehen**. KW 51 shows new candidates and states which feedback was applied. Then **Wirkung nach 4 Wochen simulieren**.
+- Use the **Zurückgewinnen** tab for lost customers on the tour (no detour).
+- Close on the pilot card: 4 weeks, one tour. **Zurücksetzen** restores the start state.
+
+Presenter prompts (deliberately not shown in the UI):
+- Wie viele neue Kontakte pro Woche kann Ihr Team realistisch bearbeiten? Lieber wenige gute als viele, die liegen bleiben.
+- Wer kümmert sich heute um Neukunden? Fahrer mit Probe, Verkäufer, oder beides?
+- Welche Kundentypen sind am profitabelsten, und welche machen eher Ärger (Zahlungsmoral, Kleinstmengen)?
+- Ab welchem Bestellwert pro Woche lohnt sich ein zusätzlicher Stopp? Wie viele Minuten darf er kosten?
+- Auf welcher Tour hätten Sie am ehesten Platz für weitere Stopps?
+- Was ist wichtiger: neue Kunden gewinnen oder verlorene zurückholen?
+- Eine feste Wochenliste oder laufend? Am Rechner, auf dem Handy oder per WhatsApp/E-Mail?
+- Woran würden Sie nach 4 Wochen erkennen, dass es sich gelohnt hat? (That becomes the shared yardstick for the pilot.)
+
 ## Cross-client logic
 
 The cases intentionally cover the recurring hypotheses from the Vinh Loi/AsRopa and GoodLife discussions without forcing every possible feature onto one screen: customer/sales development, owner decisions, price/margin, stock/purchasing, demand, and data-to-decision. Delivery/operative exceptions remain a separate product area.
